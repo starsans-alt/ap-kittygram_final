@@ -1,42 +1,42 @@
 version: '3.8'
 
+volumes:
+  pg_data:
+  static_value:
+  media_value:
+
 services:
-  # 1. База данных
   db:
-    image: postgres:13
+    image: postgres:13.10
     env_file: .env
     volumes:
       - pg_data:/var/lib/postgresql/data
 
-  # 2. Бэкенд
   backend:
-    build: ./backend/
+    build: ./backend
     env_file: .env
     volumes:
-      - static:/app/collected_static/
-      - media:/app/media/
+      - static_value:/app/collected_static/
+      - media_value:/app/media/
     depends_on:
       - db
 
-  # 3. Фронтенд
   frontend:
-    build: ./frontend/
+    build: ./frontend
+    env_file: .env
+    command: cp -r /app/build/. /frontend_static/
     volumes:
-      - static:/frontend_static/
+      - static_value:/frontend_static/
 
-  # 4. Шлюз Nginx
   gateway:
-    build: ./nginx/
+    build: ./nginx
+    env_file: .env
     ports:
-      - "8000:80"  # или "80:80"
+      - "8000:80"
     volumes:
-      - static:/static/
-      - media:/media/
+      - static_value:/app/collected_static/
+      - static_value:/usr/share/nginx/html/
+      - media_value:/app/media/
     depends_on:
       - backend
       - frontend
-
-volumes:
-  pg_data:
-  static:
-  media:
